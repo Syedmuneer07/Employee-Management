@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ffffff;
+            background-color: #000000;
+            color: #ffffff;
+            font-size: 14px;
+            border-radius: 4px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ffffff;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #ffffff;
+            color: #000000;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .error-message {
+            color: #ff0000;
+            background-color: rgba(255, 0, 0, 0.1);
+        }
+
+        .success-message {
+            color: #00ff00;
+            background-color: rgba(0, 255, 0, 0.1);
+        }
+
+        .employees-section {
+            margin-top: 40px;
+        }
+
+        .employee-count {
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .employee-list {
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+           
+        }
+
+        td {
+            padding: 15px;
+            text-align: left;
+            font-size: 14px;
+            
+        }
+
+        td:nth-child(1),
+        td:nth-child(2),
+        td:nth-child(3),
+        td:nth-child(4) {
+            border-top: 1px solid #ffffff;
+            border-bottom: 1px solid #ffffff;
+            
+        }
+
+        td:nth-child(1) {
+            border-left: 1px solid #ffffff;
+        }
+        td:nth-child(4) {
+            border-right: 1px solid #ffffff;
+        }
+
+        td:nth-child(2),
+        td:nth-child(3) {
+            border-right: none;
+        }
+
+        td:nth-child(5) {
+            border: none;
+            padding-left: 20px;
+        }
+
+        tbody tr:hover td:nth-child(1),
+        tbody tr:hover td:nth-child(2),
+        tbody tr:hover td:nth-child(3),
+        tbody tr:hover td:nth-child(4) {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .delete-btn {
+            padding: 8px 16px;
+            background-color: #ffffff;
+            color: #000000;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 50px;
+            font-weight: bold;
+            width: 162x;
+            height: 42px;
+        }
+
+        .delete-btn:hover {
+            background-color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        <div class="form-section">
+            <h1>New Employees</h1>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Enter Name</label>
+                    <input type="text" id="name" placeholder="Enter Name" required>
+                </div>
+                <div class="form-group">
+                    <label for="profession">Enter Profession</label>
+                    <input type="text" id="profession" placeholder="Enter Profession" required>
+                </div>
+                <div class="form-group">
+                    <label for="age">Enter Age</label>
+                    <input type="number" id="age" placeholder="Enter Age" required>
+                </div>
+            </div>
+            <button id="addUserBtn">Add User</button>
+            <div id="message"></div>
+        </div>
+
+        <div class="employees-section">
+            <h1>Added Employees</h1>
+            <div class="employee-count" id="employeeCount">You have 0 Employees.</div>
+            <div class="employee-list" id="employeeList"></div>
+        </div>
+    </div>
+
+    <script>
+
+        let employees = [];
+        let nextId = 1;
+
+        const nameInput = document.getElementById('name');
+        const professionInput = document.getElementById('profession');
+        const ageInput = document.getElementById('age');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const messageDiv = document.getElementById('message');
+        const employeeCountDiv = document.getElementById('employeeCount');
+        const employeeListDiv = document.getElementById('employeeList');
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+                messageDiv.textContent = '';
+            }, 3000);
+        }
+
+        function updateEmployeeCount() {
+            const count = employees.length;
+            employeeCountDiv.textContent = `You have ${count} Employee${count !== 1 ? 's' : ''}.`;
+        }
+
+        function renderEmployees() {
+            employeeListDiv.innerHTML = '';
+            
+            if (employees.length === 0) {
+                return;
+            }
+            
+            const table = document.createElement('table');
+            const tbody = document.createElement('tbody');
+            
+            employees.forEach((employee, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}.</td>
+                    <td>${employee.name}</td>
+                    <td>${employee.profession}</td>
+                    <td>${employee.age}</td>
+                    <td><button class="delete-btn" onclick="deleteEmployee(${employee.id})">Delete User</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            table.appendChild(tbody);
+            employeeListDiv.appendChild(table);
+        }
+
+        function addEmployee() {
+            const name = nameInput.value.trim();
+            const profession = professionInput.value.trim();
+            const age = ageInput.value.trim();
+
+            if (!name || !profession || !age) {
+                showMessage('Error: Please make sure All the fields are filled before adding in an employee!', 'error-message');
+                return;
+            }
+
+            const employee = {
+                id: nextId++,
+                name: name,
+                profession: profession,
+                age: parseInt(age)
+            };
+
+            employees.push(employee);
+
+            showMessage('Success: Employee Added!', 'success-message');
+
+            nameInput.value = '';
+            professionInput.value = '';
+            ageInput.value = '';
+
+            updateEmployeeCount();
+            renderEmployees();
+        }
+
+        function deleteEmployee(id) {
+            employees = employees.filter(emp => emp.id !== id);
+            updateEmployeeCount();
+            renderEmployees();
+        }
+
+        addUserBtn.addEventListener('click', addEmployee);
+
+        [nameInput, professionInput, ageInput].forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addEmployee();
+                }
+            });
+        });
+
+        updateEmployeeCount();
+    </script>
+</body>
+</html>
